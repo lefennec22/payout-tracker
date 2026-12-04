@@ -5,7 +5,7 @@ payouts, catches setup and crediting errors before they reach payroll, shows wha
 payout would be once the error is fixed in the source system, and uses AI to explain
 each exception in plain English.
 
-**[View the live report](https://lefennec22.github.io/payout-checker/)** · all data is fake
+**[View the live report](https://lefennec22.github.io/payout-tracker/)** · all data is fake
 
 ## Results on the demo data
 
