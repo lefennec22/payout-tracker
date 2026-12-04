@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commission Payout Checker - Demo</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --surface-2: #f6f6f4; --line: #e3e3df;
+    --text: #191919; --text-2: #666666; --accent: #257de0;
+    --critical: #dc3c3d; --serious: #f18a59; --info: #257de0; --good: #0aac23;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --surface: #191919; --surface-2: #232323;
+            --line: #353535; --text: #efefef; --text-2: #9c9c9c; --accent: #338ced;
+            --info: #338ced; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--text);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 19px; margin: 44px 0 6px; }
+  h3, h4 { font-size: 15px; margin: 20px 0 6px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--text-2); }
+  .lead { color: var(--text-2); max-width: 760px; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+         border: 1px solid var(--line); color: var(--text-2); margin-left: 8px;
+         vertical-align: middle; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+           gap: 12px; margin-top: 28px; }
+  .tile { background: var(--surface-2); border-radius: 12px; padding: 16px 18px; }
+  .tile .label { font-size: 13px; color: var(--text-2); }
+  .tile .value { font-size: 28px; font-weight: 600; margin-top: 2px;
+                 font-variant-numeric: tabular-nums; }
+  .tile .sub { font-size: 12px; color: var(--text-2); }
+  ol.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+             gap: 12px; padding: 0; margin: 12px 0 0; list-style: none; counter-reset: s; }
+  ol.steps li { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+                counter-increment: s; }
+  ol.steps li::before { content: counter(s); display: inline-block; width: 22px; height: 22px;
+                        border-radius: 50%; background: var(--accent); color: #fff;
+                        font-size: 12px; text-align: center; line-height: 22px;
+                        margin-right: 8px; font-weight: 600; }
+  ol.steps b { font-size: 14px; }
+  ol.steps p { font-size: 13px; color: var(--text-2); margin-top: 6px; }
+  .scroll { overflow-x: auto; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-2);
+       border-bottom: 1px solid var(--line); padding: 8px 10px; white-space: nowrap; }
+  td { border-bottom: 1px solid var(--line); padding: 10px; vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.neg { font-weight: 600; }
+  td:first-child { min-width: 130px; }
+  td:last-child { min-width: 280px; }
+  @media (max-width: 600px) { .tile .value { font-size: 22px; } h1 { font-size: 24px; } }
+  details summary { cursor: pointer; }
+  details[open] summary { margin-bottom: 6px; }
+  details p { font-size: 13px; }
+  .badge { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap;
+           font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+           border: 1.5px solid var(--line); }
+  .badge.critical { border-color: var(--critical); }
+  .badge.critical span { color: var(--critical); }
+  .badge.serious { border-color: var(--serious); }
+  .badge.serious span { color: var(--serious); }
+  .badge.info { border-color: var(--info); }
+  .badge.info span { color: var(--info); }
+  .badge.neutral span { color: var(--good); }
+  code { font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+  footer { margin-top: 56px; font-size: 13px; color: var(--text-2);
+           border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Commission Payout Checker <span class="tag">Demo &middot; fake data</span></h1>
+  <p class="lead">Calculates incentive payouts, flags setup and crediting errors before
+  payroll, shows what each payout would be once the error is fixed in the source system,
+  and uses AI to explain each exception. Built by Barton Taylor. Report run December 4, 2026.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="label">Reps calculated</div>
+      <div class="value">50</div><div class="sub">3 plans: AE, ISM, CSM</div></div>
+    <div class="tile"><div class="label">Total calculated payout</div>
+      <div class="value">$5,352,627</div><div class="sub">before review</div></div>
+    <div class="tile"><div class="label">Reps flagged for review</div>
+      <div class="value">15</div><div class="sub">77 flags raised</div></div>
+    <div class="tile"><div class="label">Overpayment caught</div>
+      <div class="value">$1,868,391</div><div class="sub">if paid without review</div></div>
+    <div class="tile"><div class="label">Planted problems caught</div>
+      <div class="value">8 of 8</div><div class="sub">test answer key</div></div>
+  </div>
+
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Calculate</b><p>Payout for every deal: base rate, two accelerator gates,
+      cap and threshold, all set per plan.</p></li>
+    <li><b>Check</b><p>Guardrails (month over 25% of target, payout over 200%, deal over
+      26%) and data checks (territory, deal type, termination, duplicates).</p></li>
+    <li><b>What-if</b><p>Code recalculates each flagged payout as if the error were fixed.
+      Nothing is changed: fixes go back to the source system.</p></li>
+    <li><b>Explain</b><p>AI sorts each exception, explains the likely cause, and drafts a
+      note to the rep. It never does the payout math.</p></li>
+  </ol>
+
+  <h2>Review queue</h2>
+  <p class="muted">Explanations written by Gemini; every dollar figure is calculated by code. Click a row's cause to see the evidence, the proposed fix,
+  and the draft note to the rep.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Rep</th><th>Category</th><th class="num">Flags</th>
+      <th class="num">Calculated payout</th><th class="num">Payout if fixed</th>
+      <th class="num">Change</th><th>Likely cause</th></tr></thead>
+    <tbody>
+<tr>
+  <td><b>R004</b><br><span class="muted">Drew Crane &middot; AE</span></td>
+  <td><span class="badge critical"><span aria-hidden="true">&#9888;</span> Setup error</span></td>
+  <td class="num">31</td>
+  <td class="num">$1,051,248</td>
+  <td class="num">$94,625</td>
+  <td class="num neg">-$956,623</td>
+  <td><details><summary>The annual quota was entered with a dropped zero, leading to artificially massive attainment and payout percentages.</summary>
+      <p><b>Evidence:</b> Annual quota is $137,000 compared to the role median of $1,210,000, resulting in an attainment percentage of 788.5%.</p><p><b>Checks that fired:</b> Annual payout over 200% of TI, Commission over 26% of deal value, One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> Quota 137,000 -&gt; 1,370,000 (assumes a dropped zero; role median 1,210,000)</p><p><b>Recommended action:</b> Update the annual quota from 137,000 to 1,370,000 in the HR system and plan setup before payroll.</p><p><b>Draft note to rep:</b> <i>Hi, we noticed a potential configuration issue with your quota setup in our system. We are reviewing the figures and will follow up shortly.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R013</b><br><span class="muted">Logan Crane &middot; AE</span></td>
+  <td><span class="badge critical"><span aria-hidden="true">&#9888;</span> Setup error</span></td>
+  <td class="num">27</td>
+  <td class="num">$939,100</td>
+  <td class="num">$93,910</td>
+  <td class="num neg">-$845,190</td>
+  <td><details><summary>The annual target incentive was entered with an extra zero, matching the annual quota value and causing a 100% commission rate on deals.</summary>
+      <p><b>Evidence:</b> Annual target incentive of $1,200,000 compared to the role median of $120,000, exactly matching the annual quota of $1,200,000.</p><p><b>Checks that fired:</b> Commission over 26% of deal value</p><p><b>Proposed fixes (make in the source system):</b> Target incentive 1,200,000 -&gt; 120,000 (assumes an extra zero; role median 120,000)</p><p><b>Recommended action:</b> Update the target incentive in the HR system to $120,000 before payroll.</p><p><b>Draft note to rep:</b> <i>Hello, we noticed a potential configuration detail regarding your target incentive figures during our pre-payroll review. We are looking into it now.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R002</b><br><span class="muted">Taylor Dunn &middot; AE</span></td>
+  <td><span class="badge serious"><span aria-hidden="true">&#9888;</span> Crediting error</span></td>
+  <td class="num">3</td>
+  <td class="num">$186,229</td>
+  <td class="num">$143,876</td>
+  <td class="num neg">-$42,353</td>
+  <td><details><summary>An out-of-territory deal was incorrectly credited to the rep, causing a region mismatch flag.</summary>
+      <p><b>Evidence:</b> Deal D02213 is an EMEA deal while the rep is in AMER, with an amount of $240,000.</p><p><b>Checks that fired:</b> Deal region doesn&#x27;t match rep region, One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> Remove D02213 (deal region doesn&#x27;t match rep region)</p><p><b>Recommended action:</b> Remove deal D02213 from the rep&#x27;s attainment in the CRM before payroll.</p><p><b>Draft note to rep:</b> <i>Hi, we are currently reviewing your recent commission calculations, including a check on deal regional alignment. We will keep you updated as soon as payroll processing is ready.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R008</b><br><span class="muted">Sawyer Pruitt &middot; AE</span></td>
+  <td><span class="badge serious"><span aria-hidden="true">&#9888;</span> Crediting error</span></td>
+  <td class="num">1</td>
+  <td class="num">$103,795</td>
+  <td class="num">$87,051</td>
+  <td class="num neg">-$16,744</td>
+  <td><details><summary>An ineligible deal type was credited to the rep&#x27;s book, triggering a plan rule violation flag.</summary>
+      <p><b>Evidence:</b> Deal D02214 is a Renewal deal valued at $180,000, but the plan only pays out on New deal types.</p><p><b>Checks that fired:</b> Deal type not eligible for plan</p><p><b>Proposed fixes (make in the source system):</b> Remove D02214 (deal type not eligible for plan)</p><p><b>Recommended action:</b> Remove deal D02214 from the rep&#x27;s eligible bookings in the CRM before payroll.</p><p><b>Draft note to rep:</b> <i>Hi, we are currently verifying deal eligibility details for your commission report. We will touch base once the review is complete.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R028</b><br><span class="muted">Reese Oakes &middot; ISM</span></td>
+  <td><span class="badge serious"><span aria-hidden="true">&#9888;</span> Crediting error</span></td>
+  <td class="num">2</td>
+  <td class="num">$29,184</td>
+  <td class="num">$22,143</td>
+  <td class="num neg">-$7,041</td>
+  <td><details><summary>The rep received credit for deals that closed after their termination date.</summary>
+      <p><b>Evidence:</b> Deal D02215 closed on 2026-09-05 and Deal D02216 closed on 2026-11-02, both after the termination date of 2026-08-15.</p><p><b>Checks that fired:</b> Deal closed after termination</p><p><b>Proposed fixes (make in the source system):</b> Remove D02215 (deal closed after termination); Remove D02216 (deal closed after termination)</p><p><b>Recommended action:</b> Remove deals D02215 and D02216 in the CRM system.</p><p><b>Draft note to rep:</b> <i>Hi, we are currently reviewing your recent deal crediting and termination dates to ensure everything is processed accurately. We will follow up soon.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R043</b><br><span class="muted">Morgan Hollis &middot; CSM</span></td>
+  <td><span class="badge serious"><span aria-hidden="true">&#9888;</span> Crediting error</span></td>
+  <td class="num">1</td>
+  <td class="num">$26,539</td>
+  <td class="num">$26,098</td>
+  <td class="num neg">-$440</td>
+  <td><details><summary>A duplicate deal entry was recorded in the system, inflating the bookings.</summary>
+      <p><b>Evidence:</b> Deal D02217 is a possible duplicate of deal D01883, sharing the same customer, amount, and date.</p><p><b>Checks that fired:</b> Possible duplicate deal</p><p><b>Proposed fixes (make in the source system):</b> Remove D02217 (possible duplicate deal)</p><p><b>Recommended action:</b> Remove deal D02217 in the CRM system.</p><p><b>Draft note to rep:</b> <i>Hi, we are currently verifying some duplicate deal flags on your account to ensure your records are clean. We will be in touch soon.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R047</b><br><span class="muted">Harper Crane &middot; CSM</span></td>
+  <td><span class="badge info"><span aria-hidden="true">&#9432;</span> Payout rule applied</span></td>
+  <td class="num">1</td>
+  <td class="num">$0</td>
+  <td class="num">$0</td>
+  <td class="num ">&mdash;</td>
+  <td><details><summary>The rep&#x27;s attainment was below the minimum plan threshold, resulting in no commission payout.</summary>
+      <p><b>Evidence:</b> Attainment was 35.0%, which is below the required 50% threshold.</p><p><b>Checks that fired:</b> Below plan threshold - no payout</p><p><b>Proposed fixes (make in the source system):</b> None - flags are for review only (payout as calculated)</p><p><b>Recommended action:</b> No action required; the plan rule is working as intended in the plan setup.</p><p><b>Draft note to rep:</b> <i>Hi, we are reviewing your final attainment numbers against the plan rules. Thank you for your efforts this period, and we will follow up shortly.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R006</b><br><span class="muted">Alex Yates &middot; AE</span></td>
+  <td><span class="badge neutral"><span aria-hidden="true">&#10003;</span> Legitimate - verify</span></td>
+  <td class="num">1</td>
+  <td class="num">$134,546</td>
+  <td class="num">$134,546</td>
+  <td class="num ">&mdash;</td>
+  <td><details><summary>A strong sales month pushed monthly earnings above the threshold, which is typical for high performance.</summary>
+      <p><b>Evidence:</b> Month 6 payout reached $30,215, which is 25% of annual TI, driven by a large deal of $75,700.</p><p><b>Checks that fired:</b> One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> None - flags are for review only (payout as calculated)</p><p><b>Recommended action:</b> No action needed in source systems as the payout calculates correctly upon review.</p><p><b>Draft note to rep:</b> <i>Hi, your commission calculations for the quarter are currently under standard review. Thank you for your strong performance, and we will update you soon.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R011</b><br><span class="muted">Morgan Vance &middot; AE</span></td>
+  <td><span class="badge neutral"><span aria-hidden="true">&#10003;</span> Legitimate - verify</span></td>
+  <td class="num">1</td>
+  <td class="num">$159,338</td>
+  <td class="num">$159,338</td>
+  <td class="num ">&mdash;</td>
+  <td><details><summary>A strong quarter-end month with large deal closures resulted in high monthly earnings, which is normal for strong attainment.</summary>
+      <p><b>Evidence:</b> Month 9 payout was $33,742 (28% of TI) supported by a large deal D00274 worth $166,100.</p><p><b>Checks that fired:</b> One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> None - flags are for review only (payout as calculated)</p><p><b>Recommended action:</b> No action needed in source systems as the payout calculations appear legitimate.</p><p><b>Draft note to rep:</b> <i>Hi, we are performing our standard pre-payroll review on your commission statement. Great work this period, and we will share updates soon.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R012</b><br><span class="muted">Emerson Irving &middot; AE</span></td>
+  <td><span class="badge neutral"><span aria-hidden="true">&#10003;</span> Legitimate - verify</span></td>
+  <td class="num">2</td>
+  <td class="num">$182,400</td>
+  <td class="num">$182,400</td>
+  <td class="num ">&mdash;</td>
+  <td><details><summary>The rep achieved strong performance with 134.7% attainment, driving high earnings in specific months due to large deal closings.</summary>
+      <p><b>Evidence:</b> Bookings of $1,858,400 with attainment at 134.7% and monthly earnings exceeding 25% of annual target incentive in Month 6 ($30,826) and Month 10 ($42,252).</p><p><b>Checks that fired:</b> One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> None - flags are for review only (payout as calculated)</p><p><b>Recommended action:</b> Verify large deal documentation in the CRM before payroll approval.</p><p><b>Draft note to rep:</b> <i>Hi, your recent high-performing months and deal bookings are currently under review as part of our standard pre-payroll checks. We will keep you updated.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R014</b><br><span class="muted">Jordan Ellery &middot; AE</span></td>
+  <td><span class="badge neutral"><span aria-hidden="true">&#10003;</span> Legitimate - verify</span></td>
+  <td class="num">1</td>
+  <td class="num">$118,821</td>
+  <td class="num">$118,821</td>
+  <td class="num ">&mdash;</td>
+  <td><details><summary>Solid performance near quota attainment with a strong closing month pushing monthly earnings above the threshold.</summary>
+      <p><b>Evidence:</b> Attainment of 99.0% with bookings of $1,109,000 and Month 6 earnings reaching $39,611 (33% of TI) driven by an $84,400 deal.</p><p><b>Checks that fired:</b> One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> None - flags are for review only (payout as calculated)</p><p><b>Recommended action:</b> Review deal validity in the CRM to confirm standard crediting.</p><p><b>Draft note to rep:</b> <i>Hi, your strong month six results are currently undergoing routine pre-payroll verification. Thanks for your patience.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R021</b><br><span class="muted">Finley Barlow &middot; ISM</span></td>
+  <td><span class="badge neutral"><span aria-hidden="true">&#10003;</span> Legitimate - verify</span></td>
+  <td class="num">3</td>
+  <td class="num">$176,144</td>
+  <td class="num">$176,144</td>
+  <td class="num ">&mdash;</td>
+  <td><details><summary>Exceptional over-attainment driven by a massive deal closing in Month 9, triggering accelerators and hitting the plan cap rules.</summary>
+      <p><b>Evidence:</b> Attainment of 289.8% on $1,506,900 bookings, including deal D02212 of $832,000 which resulted in a Month 9 payout of $116,404.</p><p><b>Checks that fired:</b> Annual payout over 200% of TI, One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> None - flags are for review only (payout as calculated)</p><p><b>Recommended action:</b> Confirm large deal crediting and cap application in the CRM and plan setup.</p><p><b>Draft note to rep:</b> <i>Hi, your impressive performance and large deal results are currently being reviewed for final pre-payroll processing.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R022</b><br><span class="muted">Sawyer Yates &middot; ISM</span></td>
+  <td><span class="badge neutral"><span aria-hidden="true">&#10003;</span> Legitimate - verify</span></td>
+  <td class="num">1</td>
+  <td class="num">$72,397</td>
+  <td class="num">$72,397</td>
+  <td class="num ">&mdash;</td>
+  <td><details><summary>Solid above-target performance resulting in a strong year-end closing month that triggered a standard flag.</summary>
+      <p><b>Evidence:</b> Attainment of 129.9% on $662,300 bookings, with Month 12 earnings of $13,794 representing 28% of the annual target incentive.</p><p><b>Checks that fired:</b> One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> None - flags are for review only (payout as calculated)</p><p><b>Recommended action:</b> Verify year-end deal crediting in the CRM before payroll.</p><p><b>Draft note to rep:</b> <i>Hello, your year-end results are currently going through our standard pre-payroll review process. We will reach out if anything is needed.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R030</b><br><span class="muted">Jordan Oakes &middot; ISM</span></td>
+  <td><span class="badge neutral"><span aria-hidden="true">&#10003;</span> Legitimate - verify</span></td>
+  <td class="num">1</td>
+  <td class="num">$62,938</td>
+  <td class="num">$62,938</td>
+  <td class="num ">&mdash;</td>
+  <td><details><summary>Strong performance resulting in a high month-end payout, which is typical and legitimate.</summary>
+      <p><b>Evidence:</b> Month 3 generated $12,616 with a largest deal of $19,800 (deal D01238), contributing to an attainment of 117.3%.</p><p><b>Checks that fired:</b> One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> None - flags are for review only (payout as calculated)</p><p><b>Recommended action:</b> No action required in plan setup or systems; proceed with payroll.</p><p><b>Draft note to rep:</b> <i>Hi, your recent high-performing month is currently under review as part of our standard checks. We appreciate your hard work and will update you shortly.</i></p></details></td>
+</tr>
+<tr>
+  <td><b>R040</b><br><span class="muted">Quinn Dunn &middot; ISM</span></td>
+  <td><span class="badge neutral"><span aria-hidden="true">&#10003;</span> Legitimate - verify</span></td>
+  <td class="num">1</td>
+  <td class="num">$67,591</td>
+  <td class="num">$67,591</td>
+  <td class="num ">&mdash;</td>
+  <td><details><summary>A strong quarter-end surge with high deal attainment drove a significant month-end payout.</summary>
+      <p><b>Evidence:</b> Month 12 reached $19,920 (40% of TI) driven by deal D01784 amounting to $26,000, bringing total attainment to 123.5%.</p><p><b>Checks that fired:</b> One month over 25% of annual TI</p><p><b>Proposed fixes (make in the source system):</b> None - flags are for review only (payout as calculated)</p><p><b>Recommended action:</b> No action required; review the payout as calculated.</p><p><b>Draft note to rep:</b> <i>Hi, thank you for the strong close to the year. We are reviewing your year-end results and will share updates as soon as our checks are complete.</i></p></details></td>
+</tr></tbody>
+  </table></div>
+
+  <h2>Plan document vs. plan settings</h2>
+  <p class="muted">AI comparison of the plan language reps sign with the settings the
+  calculator uses.</p>
+  <p>I found a total of 5 conflicts between the plan document and the settings file.</p>
+<div class="scroll"><table><thead><tr><th>Plan</th><th>Item</th><th>Plan document says</th><th>Settings say</th><th>Payout impact</th><th>Fix</th></tr></thead><tbody><tr><td><strong>AE-2026</strong></td><td>Accelerator 2 Start</td><td>&gt; 160% of quota (<code>1.6</code>)</td><td><code>1.5</code></td><td>Reps hit the 2.0x accelerator 10% too early in the calculator, overpaying commissions between 150-160%.</td><td>Change <code>accelerator2_start</code> to <code>1.6</code> in the settings file.</td></tr><tr><td><strong>ISM-2026</strong></td><td>Cap</td><td>Payout capped at 2.0x TI</td><td><code>2.5</code>x TI (<code>cap_pct_of_ti</code>)</td><td>Reps can earn up to 2.5x TI before capping, overpaying high-performing ISMs by 0.5x TI.</td><td>Change <code>cap_pct_of_ti</code> to <code>2.0</code> in the settings file.</td></tr><tr><td><strong>CSM-2026</strong></td><td>Threshold</td><td>80% of quota (<code>0.8</code>)</td><td><code>0.5</code></td><td>Reps start earning commission at 50% attainment instead of 80%, incorrectly paying out early attainment.</td><td>Change <code>threshold_pct</code> to <code>0.8</code> in the settings file.</td></tr><tr><td><strong>CSM-2026</strong></td><td>Credit Metric</td><td>Renewal ACV and expansion bookings</td><td><code>Renewal ACV</code> (eligible deal type: Renewal)</td><td>Expansion bookings are completely ignored by the calculator because the deal type filter is strictly set to &quot;Renewal&quot;.</td><td>Update settings/calculator logic to include expansion deals, or clarify the document.</td></tr><tr><td><strong>All Plans</strong></td><td>Post-Cap Rate</td><td>No commission paid after cap (AE); Base rate paid after cap (ISM, CSM)</td><td><code>capped_rate_mult</code> = <code>1.0</code> (Base rate paid for all)</td><td>AE document states 0 commission post-cap, but the system pays the base rate (<code>1.0</code>), resulting in unintended payouts for over-achieving AEs.</td><td>Align AE document and settings file regarding post-cap payout (either set AE <code>capped_rate_mult</code> to <code>0</code> or update the document).</td></tr></tbody></table></div>
+<ul><li><strong>Fix the AE Accelerator 2 start (<code>1.5</code> vs <code>1.6</code>) first.</strong> This is a direct math error on a core tier boundary that affects every high-performing AE on payout calculations immediately.</li><li><strong>Fix the CSM Threshold (<code>0.5</code> vs <code>0.8</code>) and Credit Metric next.</strong> Paying CSMs at 50% when the legal contract promises 80% creates immediate financial exposure and breach-of-contract risk, compounded by the system silently dropping expansion revenue.</li><li><strong>Fix the ISM Cap (<code>2.0</code> vs <code>2.5</code>) and AE Post-Cap Rate last.</strong> These involve financial overpay/policy misalignments at the extreme high-end of performance, which affect fewer reps and occur later in the plan year.</li></ul>
+
+  <footer>All names, deals and payouts are fabricated for demonstration. In production, the
+  calculation would run in the company's commissions system of record and the AI layer on an
+  approved enterprise AI platform. Python standard library only; AI by Google Gemini.</footer>
+</main>
+</body>
+</html>

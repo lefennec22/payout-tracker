@@ -1,0 +1,16 @@
+rep_id,rep_name,role,current_payout,proposed_corrected_payout,change,proposed_fixes,fix_in_source_system
+R002,Taylor Dunn,AE,186229,143876,-42353,Remove D02213 (deal region doesn't match rep region),Yes
+R004,Drew Crane,AE,1051248,94625,-956623,"Quota 137,000 -> 1,370,000 (assumes a dropped zero; role median 1,210,000)",Yes
+R006,Alex Yates,AE,134546,134546,0,None - flags are for review only (payout as calculated),No
+R008,Sawyer Pruitt,AE,103795,87051,-16744,Remove D02214 (deal type not eligible for plan),Yes
+R011,Morgan Vance,AE,159338,159338,0,None - flags are for review only (payout as calculated),No
+R012,Emerson Irving,AE,182400,182400,0,None - flags are for review only (payout as calculated),No
+R013,Logan Crane,AE,939100,93910,-845190,"Target incentive 1,200,000 -> 120,000 (assumes an extra zero; role median 120,000)",Yes
+R014,Jordan Ellery,AE,118821,118821,0,None - flags are for review only (payout as calculated),No
+R021,Finley Barlow,ISM,176144,176144,0,None - flags are for review only (payout as calculated),No
+R022,Sawyer Yates,ISM,72397,72397,0,None - flags are for review only (payout as calculated),No
+R028,Reese Oakes,ISM,29184,22143,-7041,Remove D02215 (deal closed after termination); Remove D02216 (deal closed after termination),Yes
+R030,Jordan Oakes,ISM,62938,62938,0,None - flags are for review only (payout as calculated),No
+R040,Quinn Dunn,ISM,67591,67591,0,None - flags are for review only (payout as calculated),No
+R043,Morgan Hollis,CSM,26539,26098,-440,Remove D02217 (possible duplicate deal),Yes
+R047,Harper Crane,CSM,0,0,0,None - flags are for review only (payout as calculated),No

@@ -1,0 +1,9 @@
+issue,rep_id,deal_id,detail,should_trip
+Quota setup error,R004,,"Annual quota entered as 137,000 instead of 1,370,000 (dropped a zero).",Payout >200% of annual target; commission >26% on deals; single month >25% of annual
+Giant deal,R021,D02212,"One September deal of 832,000 is 160% of the rep's annual quota. Real, but needs review.",Single month >25% of annual; likely payout cap
+Territory mis-credit,R002,D02213,EMEA deal credited to an AMER rep.,Deal region does not match rep region
+Ineligible deal type,R008,D02214,Renewal booking credited to a rep on the AE (New ACV) plan.,Deal type not eligible for rep's plan
+Credit after termination,R028,D02215;D02216,Rep terminated 2026-08-15 but still credited with 2 deal(s) closed afterward.,Close date after term date
+Duplicate deal,R043,D01883;D02217,"Same customer, amount and close date booked twice.",Duplicate customer + amount + close date
+Target incentive setup error,R013,,"Target incentive entered as 1,200,000 instead of 120,000 (extra zero), so the rate is 10x too high.",Commission over 26% of deal value (annual guardrail misses it)
+Below plan threshold,R047,,"Rep finished at about 35% of quota; the CSM-2026 threshold is 50%, so payout should be $0.",Annual attainment below plan threshold

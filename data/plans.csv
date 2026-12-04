@@ -1,0 +1,4 @@
+plan_id,role,credit_metric,eligible_deal_type,threshold_pct,accelerator_start,accel_mult1,accelerator2_start,accel_mult2,cap_pct_of_ti,capped_rate_mult
+AE-2026,AE,New ACV,New,0.5,1.0,1.5,1.5,2.0,3.0,1.0
+ISM-2026,ISM,New ACV,New,0.4,1.0,1.5,1.5,2.0,2.5,1.0
+CSM-2026,CSM,Renewal ACV,Renewal,0.5,1.0,1.5,1.5,2.0,2.0,1.0
